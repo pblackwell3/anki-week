@@ -17,6 +17,20 @@ Paste any of these into Claude (tweak the bracketed parts).
 - *"Build this week's Anki from my lecture materials."* (or just `/anki-week`)
 - *"Plan my study week."* (or just `/study-week`)
 
+## Modify decks you already built (by topic)
+
+You approve every change first, and nothing that covers a slide concept gets cut.
+
+- *"Add [nephritic syndrome] to my [IM44] deck."*
+- *"Trim the [DKA] cards out of [IM52]; that's Endo, not this block."*
+- *"Rebuild [IM04]. I think it got mapped to the wrong subject."*
+- *"Merge [IM33] and [IM34] into one subdeck."*
+- *"Make a drill deck of the topics I missed on my practice exam."*
+- *"I'm in [Endo] now. Bring back the cards you deferred for Endo."*
+- *"Which topics does [IM20] cover, and what's missing?"*
+- *"Convert my old filtered lecture decks into subdecks."* (one-time, after updating to 2.3)
+- *"Undo last week's build."*
+
 ## Pacing
 
 - *"Recompute my new/day so I finish this week's cards by Saturday."*
@@ -49,7 +63,7 @@ Paste any of these into Claude (tweak the bracketed parts).
 
 ## Exam cram
 
-- *"Build me one filtered deck combining all lectures tagged for [exam/block] for a cram session."*
+- *"Build me a cram deck combining all lectures tagged for [exam/block]."* (a temporary filtered deck. Your lecture subdecks stay put.)
 - *"Make a filtered deck of just the cards I've been failing in [lecture]."*
 
 ## Block scope (cross-system bleed)

@@ -38,6 +38,22 @@ doesn't match. **Only `Cardio` is verified so far**; the rest are the expected n
 > A card carrying **several** `^Systems` nodes is core if **any** of them matches the block.
 > A card carrying **none** falls through to its resource chapter, then to system-agnostic.
 
+## 🏷️ Topic catalog  (the primary targeting index — `config.md` → `topic_root`)
+
+Every AnKing card carries a topic tag `<tag_namespace>::<topic_root>::<System>::<Topic>`. Stage 0
+enumerates a block's topics **once** (`get_tags` by prefix) and caches them here with note counts, so
+Stage 1 matches slide concepts against a known menu instead of searching blind. Topic → home system is
+read straight from the `<System>` segment, which is what makes the 🧭 gate exact.
+
+**Format:** `block | topic node (omit namespace) | notes | HY (yield_filter) | concepts it has served`
+
+| Block | Topic node | Notes | HY | Concepts served |
+|---|---|---|---|---|
+| Cardio | `^Systems::Cardio::HeartSounds` | 31 | — | heart sounds + murmurs (bundled — drop to B&B leaves to split) |
+
+> Enumerate on the first build in each block; refresh if AnKing restructures the tree (then update
+> `topic_root` in config). A topic over `leaf_size_hint` is a net, not a deck — intersect it.
+
 ## 🧲 Cross-system attractors  (gate these hard)
 
 Concepts that are **mechanisms taught in one block but carded under every system that has a disease

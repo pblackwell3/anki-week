@@ -30,6 +30,7 @@ whole setup.
    Claude Chat and Claude Cowork, not only on this surface) and verified by you calling a read-only tool.
 4. The AnKing Step Deck present and its **version detected** (e.g. `#AK_Step1_v12`).
 5. The user's **`backbone_resource`** chosen from what's actually in their deck.
+5b. **`topic_root`** detected (the AnKing topic layer, usually `^Systems`) and `last_seen_version` set.
 6. `config.md` filled: `course_folder`, `syllabus`, `current_week`, **`current_block`**, `class_calendar_id`.
 7. A **dry first run** completed to the Stage-3 preview (no changes committed).
 
@@ -93,6 +94,20 @@ the deck name from `list_decks` (usually `AnKing Step Deck`).
 resource they study from. Confirm the tag exists, then write it to `backbone_resource`. If they're
 unsure, default to `#B&B` and tell them they can change it later.
 
+**Step 4b — Detect the topic layer.** AnKing tags every card with a topic; the build skill uses it as
+its first lens. Look for the topic root under `<tag_namespace>::` (`get_tags` by prefix; expected
+`^Systems`, whose children are `<System>::<Topic>`). Confirm it with one size probe
+(`find_notes "tag:<tag_namespace>::^Systems::*" limit:1` should return most of the deck) and write the
+root to `topic_root`. If the deck uses a different topic root, write that instead and tell the user
+which one you found. Explain in one sentence: *"Your cards are tagged by topic, so I'll match your
+slides to topics first. That makes decks tighter and sorts cards into the right body system."*
+
+**Step 4c — Deck layout.** Leave `deck_mode: subdeck` (default) and `subdeck_root` = their deck name.
+Tell them each lecture will become a real subdeck (course → week → lecture) under their AnKing deck.
+Ask one question: *"Do you have AnkiHub's **subdecks** option turned on for the AnKing deck?"* If yes,
+explain that AnkiHub may move cards back on sync, and have them either turn it off or set
+`deck_mode: filtered`.
+
 **Step 5 — Fill config.** Open the anki-week `data/config.md` and set, asking for each:
 `course_folder` (the folder holding their **slide files** — PPTX/PDF; confirm the path exists if you
 can, and make clear this is *not* an Anki deck: a deck named `Meharry Slides` is cards, not materials),
@@ -103,7 +118,9 @@ school's LMS. Ask them to open Blackboard and paste the URL from the address bar
 Explain what it buys them: when a lecture's slides aren't in `course_folder` yet, the skill downloads
 them instead of building a deck off the lecture title. **Never ask for their LMS password** — the skill
 reuses whatever browser session they're already logged into. Set the same `blackboard_url` and
-`course_folder` in study-week's `data/config.md`. Write both files and read them back.
+`course_folder` in study-week's `data/config.md`. **Also set `last_seen_version` to this plugin's
+current version** (from `.claude-plugin/plugin.json`). A new user shouldn't see a "what's new" notice
+for features they never went without. Write both files and read them back.
 
 For **`current_block`**, ask plainly: *"which body system or block are you in right now?"* — MSK,
 Cardio, Renal, Endo, Neuro, GI, Pulm, Repro, Heme/Onc, Derm, Psych. If they're in a foundations /
