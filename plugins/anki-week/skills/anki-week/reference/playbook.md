@@ -44,6 +44,30 @@ short block, then get on with their request** — this is a heads-up, not a tuto
 
 ---
 
+## 🛡️ Sched-tag protection check — every run, before anything is tagged
+
+**Why this exists:** AnkiHub replaces a note's tags with the maintainers' version on every sync unless
+a tag is **protected**. On 2026-11-12 an AnkiHub import stripped `Sched::` tags from thousands of
+notes, and the lecture history behind them (which card was learned in which lecture) had to be
+rebuilt by first-study date. Every `Sched::` tag the skill writes is at risk until `Sched` is protected
+on the AnKing deck.
+
+**Check (read-only, seconds):** read the tail of `ankihub_log` (`config.md`) and find the latest line
+for the AnKing deck (`ankihub_did` / `deck_name=AnKing Step Deck`) that contains `protected_tags=`.
+
+| Latest value for the AnKing deck | What the skill does |
+|---|---|
+| contains `'Sched'` | ✅ silent — carry on. (Other AnkiHub decks showing `[]` are fine if they hold no `Sched` cards.) |
+| `[]` or missing `'Sched'` | ⚠️ **Remind the student before Stage 4**, in one short block: *"Your `Sched` lecture tags aren't protected in AnkiHub. The next AnkiHub sync can erase them, and with them the record of which lecture each card belongs to. Fix: in AnkiHub, open the **AnKing Step Deck** settings and add `Sched` to **Protected Tags**. It's stored on AnkiHub's server, so one change covers every device. Then sync once and tell me. I'll confirm it in the log."* Building may continue (subdecks keep the deck structure even if tags go), but say plainly that tags written now are unprotected. |
+| log not found / no shell on this surface | Ask once: *"Is `Sched` in your AnkiHub Protected Tags for the AnKing deck?"* Record the answer in the run log; don't ask again that week. |
+| any `removed_tags={'Sched::…` line **since the last run-log date** | 🚨 **Tags were stripped.** Report how many (and which lecture tags the log samples), then offer **recovery**: in `subdeck` mode, re-apply each lecture's `Sched::` tag to every card in its subdeck (`find_notes "deck:\"<subdeck>\" -tag:<lecture tag>"` → `tag_add`). Deck membership survives a tag strip, which is one more reason subdecks are the default. In `filtered` mode, fall back to the run log's queries. Propose → approve, as always. |
+
+The skill **cannot change the AnkiHub setting itself**: it lives on AnkiHub's server, and no connector
+tool reaches it. Its job is to check every run, remind with the exact fix, verify after the student
+syncs, and repair if a strip got through.
+
+---
+
 ## Stage 0 — Intake  (MATERIALS-FIRST)
 
 Goal: produce `{ week, block, study_days, next_drop, lectures[{concepts[], objectives[], refs[]}], exam_date? }`
@@ -64,7 +88,7 @@ ladder → Blackboard.
 **First: sync** — run the start-of-run sync from *Multi-device sync* above (`git pull` + Anki `sync`) so you begin from the latest brain + cards.
 
 1. **Read config** from `data/config.md` (course folder path, deck name, cap, tag prefix) — **including `current_block` and `cross_system_policy`, the third scope axis.** `current_block` is the body system you are in *right now* (`MSK`, `Cardio`, … or `General` for a foundations block with no body system). If it looks stale — the syllabus/calendar says you started a new block — **say so and confirm before building**; a wrong block silently mis-scopes every lecture in the week. Resolve the block name to its real `^Systems` node via `data/tag-map.md` → *Block → `^Systems` node*.
-1b. **Load the block's topic catalog** (`config.md` → *🏷️ The topic layer*). If `data/tag-map.md` → *Topic catalog* has no rows for `current_block`, enumerate them once: `get_tags` filtered by `<tag_namespace>::<topic_root>::<System>::` (and the system-agnostic roots — biochem, genetics, immuno, general path/pharm/micro — for `General`), with a note count per node from `find_notes … limit:1`. Cache the list in `tag-map.md`. This is the menu Stage 1 matches slide concepts against; it costs one call per block, not per week.
+1b. **Load the block's topic catalog** (`config.md` → *🏷️ The topic layer*). If `data/tag-map.md` → *Topic catalog* has no rows for `current_block`, enumerate them once: `tag_list` (it returns every tag in the collection; filter locally to `#AK_Library::<NN_System>::`, e.g. `#AK_Library::07_Cardiovascular::` for Cardio; for `General`, the general subjects `01_Biochemistry`–`06_Public_Health`), with a note count per node from `find_notes … limit:1` (read `total`). Cache the list in `tag-map.md`. This is the menu Stage 1 matches slide concepts against; it costs one call per block, not per week.
 2. **Calendar = the INDEX of what to read.** Read the week's lecture events from the Meharry calendar (id in `config.md`) via `list_events`. The events (`IM (n) <Lecture>`) enumerate **which lectures exist this week**, the Mon–Fri boundary, and any exam/holiday — so you know **which materials to hunt down**. It is an index, **not a scope**: never map a lecture from its calendar title. NOTE the imported gcal can DROP a lecture (it omitted IM17 Normal Flora) — cross-check the list against the syllabus Course Outline.
 3. **READ THE MATERIALS — the primary pass.** For every lecture the calendar named, locate and fully read its **slide files** in `<course_folder>/<Course>/…/Week <n>/` (they sit **directly inside**). **Find the folder by recursive search** (`find "$course_folder" -type d -name 'Week <n>*'`) — courses may group weeks under block subfolders, and week numbers restart in each block, so match on the folder's date range rather than the number alone. **This is a filesystem check — you are looking for PPTX/PDF files, not for anything inside Anki.** This is the step that defines scope:
    - `*.pptx` / `*.ppt` → full slide text via the **pptx** skill (legacy `.ppt` binary → the PowerPoint-atom parser; see `config.md`).
@@ -106,22 +130,23 @@ Never propose or unsuspend tiers outside the configured set. Apply the filter to
 **🔬 Subject-verification (anti-mis-scope — the IM04 lesson):** before you commit a subtree, `notes_info` 2–3 of its cards and confirm they actually match the CONCEPT as the materials teach it — **keyword ≠ subject.** The same word lives in different resource trees: membrane *structure* is in `#Biochem::02_Cellular`, membrane *transport physiology* is in `#Physiology`; "Gene Structure & Function" = transcription/translation (a different lecture than DNA-structure). IM04 "Cell Membrane" was built from `#Biochem::Cellular` and came out as organelle/ER/Golgi cards with ~zero membrane-transport overlap. A subtree whose name matches the title can still be the wrong subject.
 
 **Tag roots (AnKing Step Deck v12, verified against this collection):**
-- System tree: `#AK_Step1_v12::^Systems::<System>::<Topic>`
+- **Topic tree (first lens):** `#AK_Library::<NN_Subject_or_System>::<Discipline>::<Topic>::…` — top-level, **not** under `#AK_Step1_v12`; shared with Step 2 notes, so add `-tag:#AK_Other::Only_Step_2` for Step-1 scope.
+- Legacy system tree: `#AK_Step1_v12::^Systems::<System>::<Topic>` (only ~312 nodes; coarse — kept as a fallback).
 - Resource trees: `#AK_Step1_v12::#FirstAid::…`, `#AK_Step1_v12::#B&B::…`, `#AK_Step1_v12::#Bootcamp::…`, `#AK_Step1_v12::#Physeo::…`, `#AK_Step1_v12::#SketchyPharm::…` / `#SketchyMicro::…` / `#SketchyPhysiology::…`, `#AK_Step1_v12::#DirtyMedicine::…`, `#AK_Step1_v12::#Pathoma::…`
 - Step 2 equivalents live under `#AK_Step2_v12::…` (ignore in v1 unless the user asks).
 
 **Resolution order per concept** (work the Stage-0 inventory, concept by concept — not the lecture title):
 0. **🦠 RESOURCE-COMBINATION CHECK — do this FIRST.** Read the Scope Spec's `type`. **FirstAid goes in on EVERY lecture (mandatory).** **Sketchy goes in ONLY if `type` is `pharm` or `micro`** (plus skin/MSK path) — `#SketchyMicro::…` for bugs, `#SketchyPharm::…` for drugs; it has ~0 unique value on pure concept lectures, so don't pay its noise cost there. B&B/Bootcamp frames every lecture but is **never sufficient alone**. See `config.md` → *Selection Protocol · Resource combination*.
 1. **tag-map hit** — if `data/tag-map.md` already maps the concept/ref → leaf tag(s) or topic node(s), use them directly.
-1b. **🏷️ topic node — the default rung.** Match the concept (and its synonym-map aliases) against the block's **topic catalog**. A hit gives you a concept-shaped candidate set *and* its home system in one tag: `tag:<tag_namespace>::<topic_root>::<System>::<Topic>*`. Sample 2–3 cards (subject-verification below), then check altitude: over `leaf_size_hint` → intersect with slide entities or drop to a resource leaf. Most concepts should resolve here; the rungs below are for the ones that don't.
+1b. **🏷️ topic node — the default rung.** Match the concept (and its synonym-map aliases) against the block's **topic catalog**. A hit gives you a concept-shaped candidate set *and* its home system in one tag: `tag:#AK_Library::<NN_System>::<Discipline>::…::<Topic>* -tag:#AK_Other::Only_Step_2`. Remember `tag:X` includes X's children: name the wanted child nodes, or subtract unwanted ones (`-tag:…::05_Heart_Sound_Maneuvers*`). Sample 2–3 cards (subject-verification below), then check altitude: over `leaf_size_hint` → intersect with slide entities or drop to a resource leaf. Most concepts should resolve here; the rungs below are for the ones that don't.
 2. **resource ref** — map a `refs.md` entry to its resource subtree, e.g. `FA Cardiovascular Physiology` → `tag:#AK_Step1_v12::#FirstAid::07_Cardiovascular::03_Physiology::*`.
 3. **resource leaf** — when the topic node is coarser than the lecture (heart sounds vs murmurs) or the concept has no topic hit, use the resource tree's leaf (FA/B&B/Sketchy). FirstAid stays mandatory on every lecture as the coverage supplement.
 
-**Enumerating an unmapped Sketchy subtree:** `get_tags` filtered by the `#AK_Step1_v12::#SketchyMicro::` prefix (or the browser tag tree) — **never** by sampling sequential note ids, which cluster by topic. Record confirmed organism → leaf pairs into `data/tag-map.md` at Stage 5.
+**Enumerating an unmapped Sketchy subtree:** `tag_list`, filtered locally by the `#AK_Step1_v12::#SketchyMicro::` prefix (or the browser tag tree) — **never** by sampling sequential note ids, which cluster by topic. Record confirmed organism → leaf pairs into `data/tag-map.md` at Stage 5.
 
 **Query form (standard Anki search syntax):** quote the whole thing, `::` for hierarchy, trailing `*` for descendants, e.g.
-`find_notes query="tag:#AK_Step1_v12::^Systems::Cardio::HeartSounds*"`.
-`find_notes` returns a `total` even with `limit:1` — use it to size a subtree cheaply before pulling ids.
+`find_notes query="tag:#AK_Library::07_Cardiovascular::03_Physiology::02_Heart_Sounds::01_Auscultation_of_the_Heart::03_Splitting_of_S2* -tag:#AK_Other::Only_Step_2"`.
+`find_notes` returns a `total` even with `limit:1` — use it to size a subtree cheaply before pulling ids. **It returns at most 500 ids per call** — page with `offset` for anything bigger.
 
 **Altitude rule:** if a node returns more than ~one-lecture's worth (rule of thumb >60 notes), it's too high — descend to children. Record the sizes; you'll show them at Stage 3.
 
@@ -129,8 +154,11 @@ Never propose or unsuspend tiers outside the configured set. Apply the filter to
 lecture splits — e.g. `^Systems::Cardio::HeartSounds` (31) contains both sounds AND murmurs, while
 B&B separates `…Cardiac_Auscultation::01_Heart_Murmurs` vs `::02_Heart_Sounds`. Rule: use a
 `^Systems` leaf for a broad lecture; drop to a **resource leaf** when the lecture is narrower than
-the Systems leaf. Enumerate a system's child leaves via the Anki browser tag tree or `get_tags`
+the Systems leaf. Enumerate a system's child leaves via the Anki browser tag tree or `tag_list`
 filtered by prefix — NOT by sampling sequential note ids (they cluster by topic and mislead).
+**The topic tree removes this problem:** `#AK_Library::…::02_Heart_Sounds::01_Auscultation_of_the_Heart`,
+`::02_Heart_Murmurs` and `…::05_Heart_Sound_Maneuvers` are separate nodes, so a sounds-only lecture
+excludes murmurs (133 notes) and maneuvers (19) by name instead of by hand.
 
 ---
 
@@ -152,13 +180,14 @@ Two filters, in this order — **2a** answers *is this the lecture's subject?*, 
    - **`foundational` → all-tier, RECOGNITION depth.** The intro-lecture rule. *An intro-to-micro lecture is `foundational`, not `micro`* — that distinction is what keeps a 46-card `Streptococcus_pyogenes` leaf out of a normal-flora lecture (as IM17 correctly did).
 4. **HY gate** = tiers 1+2, with the all-tier exception for `foundational` lectures **and** for any `high_yield`-flagged entity that has no 1+2 card.
 5. **`named_rules[]` don't entity-match** — they have no proper noun. Run a keyword/content search for each; whatever still misses becomes a Stage-4.5 custom card. **Expected residue, not a failure.**
+6. **🔎 Entity sweep across topics.** A topic node holds the *concept*; cards where a slide-named disease or drug *uses* the concept live under that disease's own topic. For each `diseases[]` / `drugs[]` entity, search its topic for this lecture's concept words (`tag:#AK_Library::…<Entity>* (split OR S2)`). Measured on FHDM75: slide 23 names ASD for fixed splitting, and the card *"ASD → wide, fixed split S2"* sat under `04_Pathology::…Atrial_Septal_Defect`, outside the heart-sounds topics and missed by the old build. Hits go to the 2b gate like any other card (usually **bridge**). Expect some noise from substring matches ("S3" inside "S3/S4", "split" in unrelated text); read before keeping.
 
 ### 2b — 🧭 The system gate (the cross-system-bleed fix)
 
 An entity match proves a card is **about the concept**. It does *not* prove the card belongs to **this block**. A cross-system attractor like *Type IV hypersensitivity* is carded under Endo (DM1), GI (celiac), Derm (contact dermatitis), ID (TB/PPD) and MSK (RA) alike — so an MSK lecture that passes 2a alone arrives carrying the entire pathology of Diabetes Mellitus Type 1. Right concept, wrong block. Gate every survivor:
 
 1. **Classify the card's home system.**
-   - its **topic tag** `<topic_root>::<System>::…` (a card can carry several — any match with `system` makes it core). With the topic layer this resolves almost every AnKing card;
+   - its **topic tag's second segment** — `#AK_Library::07_Cardiovascular::…` → Cardio; `01_Biochemistry`–`06_Public_Health` → system-agnostic (block map: `data/tag-map.md`). A card can carry several; any match with `system` makes it core. With the topic layer this resolves almost every AnKing card;
    - no topic tag (custom or odd notes) → the resource-tree chapter (`#FirstAid::09_Endocrine::…` / `#B&B::09_Endocrinology::…` → Endo);
    - resolves to no organ system (biochem, molecular/cell bio, genetics principles, general path, general immuno, general pharm/micro) → **system-agnostic**.
 2. **Sort into three buckets** (`cross_system_policy` in `config.md`; default `bridge`):
@@ -222,9 +251,9 @@ Approve / trim which leaves? / pull any deferred set?
 ## Stage 4 — Execute (only after approval)
 
 1. **`sync`** — pull latest first.
-2. **Resolve notes → cards.** `find_notes` gives **note** ids; suspend/unsuspend need **card** ids. For the approved leaves: `find_notes` → `notes_info(noteIds, include_fields:[])` → collect each note's `cards[]`. Keep the noteIds (for tagging) and cardIds (for unsuspend).
-3. **Unsuspend:** `card_management` action `unsuspend` with the card ids. (Idempotent — only currently-suspended cards change.)
-4. **Tag per lecture — the tag carries the BLOCK:** `tag_management` `add_tags` (or `replace_tags{note_ids,old_tag,new_tag}` when renaming) with
+2. **Resolve notes → cards.** `find_notes` gives **note** ids; suspend/unsuspend need **card** ids. For the approved leaves: `find_notes` (≤500 per call; page with `offset`) → `notes_info{notes:[…]}` → collect each note's `cards[]`. Keep the noteIds (for tagging) and cardIds (for unsuspend).
+3. **Unsuspend:** `card_unsuspend{card_ids}`. (Idempotent — only currently-suspended cards change.)
+4. **Tag per lecture — the tag carries the BLOCK:** `tag_add{note_ids, tags}` (or `tag_replace{note_ids, old_tag, new_tag}` when renaming) with
    **`Sched::<Class>::M<n>-W<nn>::<System>::IM<##>-<Topic>`** — e.g. `Sched::IM::M1-W01::General::IM20-Acute_Inflammation`, `Sched::MSK::M2-W03::MSK::IM52-Hypersensitivity`. Class = course code; `M-W` = academic year+week; **`<System>` = the Scope Spec's `system` (= `current_block`)**. One tag per calendar lecture.
    *Why the system node is in the tag:* it's what makes a card's block visible after the build — `tag:Sched::*::MSK::*` is every card you learned in MSK, and a card that turns up under the wrong block is a mis-scope you can now actually see. (Pre-gate tags without the node still work; `replace_tags` them when you touch that week.)
    **Bridge cards additionally get `Sched::xsys::<ForeignSystem>`** (e.g. `Sched::xsys::Endo`) — so when you reach that block, `tag:Sched::xsys::Endo` lists everything you already met from it. **Deferred cards get no tag at all** — they were never unsuspended; their query lives in the run log.
@@ -232,7 +261,7 @@ Approve / trim which leaves? / pull any deferred set?
 
    **`deck_mode: subdeck` (default):**
    1. `create_deck` **`<subdeck_root>::<Class>::M<n>-W<nn>::IM<##> · <Topic>`** — e.g. `AnKing Step Deck::IM::M1-W01::IM20 · Acute Inflammation`. The `::` creates any missing parent (course → week) so the deck list reads as a course tree.
-   2. **Move** that lecture's approved card ids into it with the Anki MCP's change-deck action (`card_management` → `changeDeck`; confirm the exact action name from the server's tool list the first time). **If this MCP version has no move action, don't improvise** — build this run in `filtered` mode, and say so in the Stage-5 report.
+   2. **Move** that lecture's approved card ids into it with **`card_change_deck{card_ids, deck}`** (verified on anki-mcp 0.40.0, 2026-12-06). **If a future MCP version drops the move action, don't improvise** — build this run in `filtered` mode, and say so in the Stage-5 report.
    3. **A card shared by two lectures** lives in **one** deck — the earliest lecture's. It keeps **both** `Sched::` tags, so tag searches and coverage audits still find it under each lecture. Report how many were shared.
    4. **Bridge cards / an opted-in deferred set** → their own sibling subdeck, `IM52 · Hypersensitivity ➕ Endo`, so the core deck's pacing stays honest and the add-on can be moved back whole.
    5. **Custom cards** (`add_note`) go **straight into the lecture's subdeck**.
@@ -241,11 +270,11 @@ Approve / trim which leaves? / pull any deferred set?
 
    *Why subdecks are the default:* a filtered deck is a temporary view — "Empty" or a rebuild sends every card home, a card can only sit in one, and its limits live in the search string. A subdeck is the card's real home: it survives forever, takes its **own deck options** (New/day per lecture or per week), syncs to the phone as a normal deck, and the course→week→lecture tree is the study plan at a glance. Scheduling is unchanged — moving a card doesn't touch its review history.
 
-   **`deck_mode: filtered`** (legacy): `filtered_deck` `create_or_update` named e.g. `IM20 · Acute Inflammation`, `search_terms:[{search:"tag:Sched::IM::M1-W01::*::IM20-*", limit:200, order:"added"}]`, **reschedule ON**. Must unsuspend first. To replace: `delete` the old filtered deck first, then create (a card can't be in two filtered decks; `create_or_update` on an existing name makes a `+` duplicate).
+   **`deck_mode: filtered`** (legacy): `filtered_deck_upsert{name, search_terms, reschedule}` named e.g. `IM20 · Acute Inflammation`, `search_terms:[{search:"tag:Sched::IM::M1-W01::*::IM20-*", limit:200, order:"added"}]`, **reschedule ON**. Must unsuspend first. To replace: `filtered_deck_delete` the old filtered deck first (cards return home), then upsert (a card can't be in two filtered decks).
 
    **Filtered decks are still right for temporary views — in either mode:** exam cram across a block, failing cards, a weak-topic drill from a practice exam. They pull happily from the subdecks and return cards home when emptied.
 
-6. **Pace:** the MCP has **no New/day setter** (only `filtered_deck`/`create_deck`/`card_management`). **Report the recommended number**; user sets it in Anki ▸ Deck Options ▸ New cards/day. **With subdecks**, recommend one options preset (e.g. *anki-week*) applied to the course node `<subdeck_root>::<Class>` — the student then sets New/day **once**, on the deck they actually click to study. Standing New/day meters intake — graceful, not blocking. Don't `set_due_date` brand-new cards to fake pacing.
+6. **Pace:** the MCP has **no New/day setter** (it can create and fill decks — `create_deck`, `card_change_deck`, `filtered_deck_upsert` — but not edit deck options). **Report the recommended number**; user sets it in Anki ▸ Deck Options ▸ New cards/day. **With subdecks**, recommend one options preset (e.g. *anki-week*) applied to the course node `<subdeck_root>::<Class>` — the student then sets New/day **once**, on the deck they actually click to study. Standing New/day meters intake — graceful, not blocking. Don't `set_due_date` brand-new cards to fake pacing.
 7. **`sync`** — push so the phone matches.
 
 ---
@@ -281,7 +310,7 @@ After the deck is built, **prove it covers the lecture** — don't assume "right
 
 ## Stage 5 — Log + learn
 
-1. Append to `data/run-log.md` (see its format): week, **block**, date, **topic nodes** + leaves + counts, **subdeck names**, new/day applied, source inputs, **and the deferred sets** — one line per `{foreign system, entity, topic node, query, note count}`. Log the deferred query **as its topic tag** (`tag:<topic_root>::Endo::<Topic>* …`) wherever one exists: topic tags are stable across AnKing updates, so the replay brings back exactly the same cards.
+1. Append to `data/run-log.md` (see its format): week, **block**, date, **topic nodes** + leaves + counts, **subdeck names**, new/day applied, source inputs, **and the deferred sets** — one line per `{foreign system, entity, topic node, query, note count}`. Log the deferred query **as its topic tag** (`tag:#AK_Library::16_Endocrine::…::<Topic>* …`) wherever one exists: topic tags are stable across AnKing updates, so the replay brings back exactly the same cards.
 2. Add any **newly-confirmed** concept→**topic node** and topic→leaf mappings to `data/tag-map.md` (*Topic catalog* + the per-course tables) so the same topic resolves instantly next time — **plus** any newly-confirmed *Block → `^Systems` node* row and any entity that behaved like a **cross-system attractor** this run (with the systems it pulled from). That table is how the next build knows to gate hard before it overpulls.
 3. Tell the user: what was unsuspended, the new/day, the system split (in-block / bridge / deferred), and the one-line undo (`re-suspend tag:Sched::<week>::*`).
 4. **Opening a new block?** Before the first build of a block, scan the run log for deferred sets whose foreign system is now `current_block` and offer them alongside the new week's cards. That is the payoff of deferring rather than dropping.
@@ -302,7 +331,7 @@ synonym map, then:
 
 | Request (examples) | Query | Change on approval |
 |---|---|---|
-| **Add** — *"add nephritic syndrome to IM44," "pull in the murmur cards"* | `tag:<topic_root>::<Sys>::<Topic>*` ∩ yield filter → intersect + gate as Stage 2 | unsuspend · add `Sched::` tag · move into the lecture subdeck |
+| **Add** — *"add nephritic syndrome to IM44," "pull in the murmur cards"* | `tag:#AK_Library::<NN_System>::…::<Topic>*` ∩ yield filter → intersect + gate as Stage 2 | unsuspend · add `Sched::` tag · move into the lecture subdeck |
 | **Trim** — *"take the DKA cards out," "too much GAS depth"* | `tag:Sched::*::IM##-* tag:<topic node>*` | floor-check, then move home · re-suspend · remove the `Sched::` tag |
 | **Rebuild one lecture** — *"IM04 got the wrong subject," "slides changed for IM30"* | Stages 0–4.5 for that lecture only | diff vs current: show adds / removes, apply both |
 | **Pull deferred** — *"I'm in Endo now — bring back what you deferred"* | replay `run-log.md` deferred rows whose system = `current_block` | unsuspend · tag · own `➕` subdeck or into the matching lecture |
@@ -335,6 +364,8 @@ so the next weekly build sees it and doesn't undo the user's change.
 | Topic node too big (> `leaf_size_hint`) | Not a licence to take it whole — intersect with slide entities, or drop to a resource leaf. |
 | AnKing renames / restructures the topic tree | Update `topic_root` in config, clear that block's *Topic catalog* rows, re-enumerate. Sched tags are untouched. |
 | MCP can't move cards | Build in `filtered` mode this run; tell the user. Never fake a subdeck with copies. |
+| AnkiHub stripped `Sched::` tags | See *🛡️ Sched-tag protection check*: report, then re-tag from subdeck membership (propose → approve). Remind the student to protect `Sched` so it doesn't recur. |
+| A topic or lecture query has > 500 notes | `find_notes` caps at 500 per call; page with `offset` until `hasMore` is false. Never treat the first page as the whole set. |
 | User still has pre-2.3 filtered decks | Offer *Modify mode → Migrate* (once, via What's new). Never convert without a yes. |
 | Sync conflict | Stop and report; never force a direction. |
 | Ambiguous topic (maps to 2 systems) | Show both subtrees at Stage 3, let user pick. |
@@ -348,9 +379,9 @@ so the next weekly build sees it and doesn't undo the user's change.
 ```
 find_notes query="tag:Sched::IM::M1-W01::* -is:suspended"   # what this week unsuspended
 # → notes_info → cards[]
-# → card_management changeDeck(cardIds, "<deck_name>")     # subdeck mode: move them home FIRST
-# → card_management suspend(cardIds)
-# optional: tag_management remove_tags(noteIds, "Sched::IM::M1-W01::…")
+# → card_change_deck(cardIds, "<deck_name>")               # subdeck mode: move them home FIRST
+# → card_suspend(cardIds)
+# optional: tag_remove(noteIds, "Sched::IM::M1-W01::…")
 ```
 
 > ⚠️ **Never delete a non-empty subdeck.** Unlike a filtered deck, deleting a normal deck **deletes
@@ -362,7 +393,7 @@ Block-scoped variants (the system node in the tag is what makes these possible):
 ```
 find_notes query="tag:Sched::*::MSK::*"                     # everything built while in the MSK block
 find_notes query="tag:Sched::xsys::Endo"                    # bridge cards you met from Endo before the Endo block
-find_notes query="tag:Sched::*::MSK::* -tag:#AK_Step1_v12::^Systems::MSK::*"
+find_notes query="tag:Sched::*::MSK::* -tag:#AK_Library::12_Musculoskeletal::* -tag:#AK_Library::01_* -tag:#AK_Library::02_* -tag:#AK_Library::03_* -tag:#AK_Library::04_* -tag:#AK_Library::05_* -tag:#AK_Library::06_*"
                                                             # bleed check: MSK-block cards that aren't MSK cards
                                                             # (expect system-agnostic + bridge cards here; anything
                                                             #  else is foreign-system depth that slipped the gate)

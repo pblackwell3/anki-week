@@ -30,7 +30,8 @@ whole setup.
    Claude Chat and Claude Cowork, not only on this surface) and verified by you calling a read-only tool.
 4. The AnKing Step Deck present and its **version detected** (e.g. `#AK_Step1_v12`).
 5. The user's **`backbone_resource`** chosen from what's actually in their deck.
-5b. **`topic_root`** detected (the AnKing topic layer, usually `^Systems`) and `last_seen_version` set.
+5b. **`topic_root`** detected (the AnKing topic layer, `#AK_Library`) and `last_seen_version` set.
+5c. **`Sched` protected in AnkiHub** for the AnKing deck (verified in the AnkiHub log), or the student knows why it matters.
 6. `config.md` filled: `course_folder`, `syllabus`, `current_week`, **`current_block`**, `class_calendar_id`.
 7. A **dry first run** completed to the Stage-3 preview (no changes committed).
 
@@ -95,18 +96,33 @@ resource they study from. Confirm the tag exists, then write it to `backbone_res
 unsure, default to `#B&B` and tell them they can change it later.
 
 **Step 4b — Detect the topic layer.** AnKing tags every card with a topic; the build skill uses it as
-its first lens. Look for the topic root under `<tag_namespace>::` (`get_tags` by prefix; expected
-`^Systems`, whose children are `<System>::<Topic>`). Confirm it with one size probe
-(`find_notes "tag:<tag_namespace>::^Systems::*" limit:1` should return most of the deck) and write the
-root to `topic_root`. If the deck uses a different topic root, write that instead and tell the user
-which one you found. Explain in one sentence: *"Your cards are tagged by topic, so I'll match your
-slides to topics first. That makes decks tighter and sorts cards into the right body system."*
+its first lens. It is a **top-level** tag tree, `#AK_Library::<NN_Subject_or_System>::…` (not under
+`<tag_namespace>`). Confirm it with `tag_list` (look for tags starting `#AK_Library::`) and one size
+probe (`find_notes "tag:#AK_Library::*" limit:1` should return most of the deck), then write
+`#AK_Library` to `topic_root`. If AnKing has renamed the tree, write the root you found and tell the
+user. Explain in one sentence: *"Your cards are tagged by topic, so I'll match your slides to topics
+first. That makes decks tighter and sorts cards into the right body system."*
 
 **Step 4c — Deck layout.** Leave `deck_mode: subdeck` (default) and `subdeck_root` = their deck name.
 Tell them each lecture will become a real subdeck (course → week → lecture) under their AnKing deck.
 Ask one question: *"Do you have AnkiHub's **subdecks** option turned on for the AnKing deck?"* If yes,
 explain that AnkiHub may move cards back on sync, and have them either turn it off or set
 `deck_mode: filtered`.
+
+**Step 4d — Protect the `Sched` tag in AnkiHub.** The skill marks every card it builds with a
+`Sched::…` tag (course → week → body system → lecture). If the student uses AnkiHub, each AnkiHub sync
+replaces a note's tags with the maintainers' version unless the tag is **protected**, so the student's
+whole lecture history can disappear overnight (it happened to thousands of notes on 2026-11-12).
+Tell them, in plain terms:
+
+> In AnkiHub, open the **AnKing Step Deck** settings and add **`Sched`** to **Protected Tags**. It's
+> saved on AnkiHub's server, so one change covers every device. Then sync once.
+
+Then verify it yourself (read-only): in `ankihub_log` (config; macOS
+`~/Library/Application Support/AnkiHub/ankihub.log`), the latest line for the AnKing deck should
+contain `protected_tags=['Sched']`. Other AnkiHub decks may show `protected_tags=[]`, which is fine
+if they hold no `Sched` cards. You can't change this setting for them; no tool reaches AnkiHub's
+server. If they don't use AnkiHub, leave `ankihub_log` blank and skip this step.
 
 **Step 5 — Fill config.** Open the anki-week `data/config.md` and set, asking for each:
 `course_folder` (the folder holding their **slide files** — PPTX/PDF; confirm the path exists if you

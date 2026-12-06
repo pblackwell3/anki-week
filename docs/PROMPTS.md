@@ -81,6 +81,11 @@ You approve every change first, and nothing that covers a slide concept gets cut
 - *"This deck has board tangents the lecture didn't cover — trim [topic] back out."*
 - *"Re-run [lecture]; I think it got mapped to the wrong subject."*
 
+## Protect your lecture tags (AnkiHub users)
+
+- *"Check that my `Sched` tags are protected in AnkiHub."* (reads AnkiHub's sync log; changes nothing)
+- *"AnkiHub removed some of my lecture tags. Put them back from my subdecks."*
+
 ## Connector / surface
 
 - *"The `anki` connector is missing — install it into my Claude Desktop config and tell me to restart."*
