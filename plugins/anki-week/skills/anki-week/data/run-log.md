@@ -9,7 +9,7 @@ the deferred cross-system sets, and the one-line undo. Appended by the skill at 
 ### <YYYY-Www> · block: <current_block> · built <YYYY-MM-DD>
 materials: <files read>            inventory: <n> concepts        coverage: <covered>/<total>
 IM<##> <Lecture>  →  topics <topic node(s)> + <leaf tag(s)>   core <n> · bridge <n> · custom <n>
-   subdeck: <subdeck_root>::<Class>::M<n>-W<nn>::IM<##> · <Topic>   (new/day <n>)
+   subdeck: <subdeck_root>::<Class>::M<n>-W<nn> · <Block>::<Lecture> · <Topic>   (new/day <n>)
 …
 deferred (cross-system, NOT built — offer these when that block starts):
   | system | entity | topic node | query | notes |

@@ -19,8 +19,9 @@ users (a migration, a setting), add it as an offer. Without a version bump the n
   the professor didn't teach were left out automatically, and I found one card the old build missed
   (ASD → fixed split S2). Body-system sorting is now exact too.
 - **📂 Lectures are now real subdecks, not filtered decks.** Each lecture gets a permanent home such as
-  `AnKing Step Deck › IM › M1-W03 › IM44 · Nephritic Syndrome`. It survives "Empty", syncs to your
-  phone like any deck, and can have its own New/day. Your review history doesn't change.
+  `AnKing Step Deck › FHDM › M1-W16 · Pulm › FHDM176-177 · Ventilation Mechanics & Control`. It survives
+  "Empty", syncs to your phone like any deck, and can have its own New/day. Your review history doesn't
+  change. (If you use AnkiHub, leave its own "subdecks" option on. Turning it off flattens these.)
 - **🛠️ Change a deck without rebuilding the week.** Say *"add nephritic syndrome to IM44"*, *"trim the
   DKA cards out"*, *"drill the topics I missed on the practice exam"*, or *"bring back what you deferred
   for Endo"*. You still approve every change first.

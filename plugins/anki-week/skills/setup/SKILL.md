@@ -105,9 +105,13 @@ first. That makes decks tighter and sorts cards into the right body system."*
 
 **Step 4c — Deck layout.** Leave `deck_mode: subdeck` (default) and `subdeck_root` = their deck name.
 Tell them each lecture will become a real subdeck (course → week → lecture) under their AnKing deck.
-Ask one question: *"Do you have AnkiHub's **subdecks** option turned on for the AnKing deck?"* If yes,
-explain that AnkiHub may move cards back on sync, and have them either turn it off or set
-`deck_mode: filtered`.
+If they use AnkiHub, tell them one thing: **leave AnkiHub's own "subdecks" option exactly as it is, and
+never switch it off later.** While it's on, AnkiHub only moves notes that carry an `AnkiHub_Subdeck::` tag
+(almost none in the AnKing deck), so lecture subdecks are safe. Switching it off *flattens* every
+unprotected subdeck under the AnKing deck back into the root. If they'd rather be immune to that, set
+`subdeck_root` to a separate top-level deck (e.g. `Med School`). Also tell them the one manual step after
+the first build: assign their AnKing options preset to the course node (Options ▸ Save to All Subdecks),
+because new decks start on the Default preset.
 
 **Step 4d — Protect the `Sched` tag in AnkiHub.** The skill marks every card it builds with a
 `Sched::…` tag (course → week → body system → lecture). If the student uses AnkiHub, each AnkiHub sync
