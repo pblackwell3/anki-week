@@ -3,8 +3,9 @@
 Three skills for medical students, on **Claude and ChatGPT/Codex**:
 
 - **anki-week** — turns a week's lectures into the right **AnKing Step Deck** cards to study, by
-  unsuspending + tagging cards that already exist (it never creates cards from scratch) and
-  building one filtered deck per lecture. Scoped to the **body system you're currently in**, so a
+  matching your slides to AnKing's **topic tags**, unsuspending + tagging cards that already exist,
+  and filing each lecture into its **own subdeck**. Afterward you can add, trim, rebuild, drill or cram
+  by topic without redoing the week. Scoped to the **body system you're currently in**, so a
   shared mechanism (say Type IV hypersensitivity in an MSK week) doesn't drag in another block's whole
   disease pathology — those cards are deferred and re-offered when you reach that block.
 - **practice-exam-builder** — turns the same slides, review materials and professor-posted questions

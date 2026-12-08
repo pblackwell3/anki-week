@@ -1,25 +1,58 @@
 {
   "name": "anki-week",
-  "version": "2.2.0",
-  "description": "Build a week's AnKing Step Deck study set from lecture materials — map each lecture's objectives to AnKing cards, unsuspend + tag them, build a filtered deck per lecture, coverage-audit every objective, then hand off to study-week. Also builds interactive, source-grounded NBME/USMLE-style practice exams from those same materials, with a validated faculty blueprint and a remediation report. Deck building requires Anki desktop open with the Anki MCP Server add-on (code 124672614); the exam builder does not.",
-  "author": { "name": "pblackwell3", "url": "https://github.com/pblackwell3" },
+  "version": "2.3.0",
+  "description": "Build a week's AnKing Step Deck study set from lecture slides, and modify the decks afterward: matches slide concepts to AnKing's topic tags, gates to your current body-system block, unsuspends + tags the right cards, files each lecture into its own subdeck, and audits coverage. Then add, trim, rebuild, merge, drill or cram by topic without rebuilding the week. Also builds interactive, source-grounded NBME/USMLE-style practice exams from the same materials. Deck work requires Anki desktop open with the Anki MCP Server add-on (code 124672614); the exam builder does not.",
+  "author": {
+    "name": "pblackwell3",
+    "url": "https://github.com/pblackwell3"
+  },
   "repository": "https://github.com/pblackwell3/anki-week",
   "license": "MIT",
-  "keywords": ["anki", "anking", "medical", "study", "spaced-repetition", "practice-exam", "nbme", "usmle"],
+  "keywords": [
+    "anki",
+    "anking",
+    "anking-step-deck",
+    "ankihub",
+    "flashcards",
+    "spaced-repetition",
+    "medical-school",
+    "med-school",
+    "medical",
+    "study",
+    "step-1",
+    "usmle",
+    "comlex",
+    "nbme",
+    "first-aid",
+    "boards-and-beyond",
+    "bootcamp",
+    "sketchy",
+    "pathoma",
+    "unsuspend",
+    "subdeck",
+    "filtered-deck",
+    "topic-tags",
+    "deck-builder",
+    "lecture-slides",
+    "practice-exam"
+  ],
   "skills": "./skills/",
   "interface": {
     "displayName": "anki-week",
-    "shortDescription": "Turn a week of lectures into the right AnKing cards — and a practice exam",
-    "longDescription": "Reads your lecture materials first, builds a concept inventory per lecture, then finds the matching AnKing Step Deck cards by tag, unsuspends and tags them, builds one filtered deck per lecture, and audits that every concept the lecture taught is covered. Bring your own AnKing deck. Needs Anki desktop open with the Anki MCP Server add-on (code 124672614) — so it runs where it can reach localhost. Also ships practice-exam-builder, which turns the same slides, review materials and professor-posted questions into an interactive NBME/USMLE-style practice exam in an in-app surface — faculty blueprint enforced before a single question is written, every item traced to a slide, and a scored report that routes each miss to a video, a card, or a test-taking fix. The exam builder needs no Anki connection.",
+    "shortDescription": "Turn a week of lectures into the right AnKing cards, edit those decks by topic, and build a practice exam",
+    "longDescription": "Reads your lecture materials first, builds a concept inventory per lecture, then finds the matching AnKing Step Deck cards by topic tag, unsuspends and tags them, files each lecture into its own subdeck, and audits that every concept the lecture taught is covered. After the build, change any deck by topic (add, trim, rebuild, drill, cram) without redoing the week. Bring your own AnKing deck. Needs Anki desktop open with the Anki MCP Server add-on (code 124672614) — so it runs where it can reach localhost. Also ships practice-exam-builder, which turns the same slides, review materials and professor-posted questions into an interactive NBME/USMLE-style practice exam in an in-app surface — faculty blueprint enforced before a single question is written, every item traced to a slide, and a scored report that routes each miss to a video, a card, or a test-taking fix. The exam builder needs no Anki connection.",
     "developerName": "pblackwell3",
     "category": "Productivity",
-    "capabilities": ["Read", "Write"],
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
     "websiteURL": "https://github.com/pblackwell3/anki-week",
     "defaultPrompt": [
       "Build this week's Anki cards from my lecture slides.",
-      "Refresh the deck for week 3 — new slides were posted.",
-      "Build me a 60-question practice exam for the cardio block from these lectures.",
-      "Resume my practice exam and show me the report when I'm done."
+      "Add nephritic syndrome to my IM44 deck and trim the DKA cards out.",
+      "Make me a drill deck of the topics I missed on my practice exam.",
+      "Build me a 60-question practice exam for the cardio block from these lectures."
     ]
   }
 }

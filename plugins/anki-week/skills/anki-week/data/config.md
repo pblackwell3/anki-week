@@ -15,6 +15,11 @@ Meharry M1 preset; the rows marked **← SET THIS** are yours.
 | `deck_name` | `AnKing Step Deck` | The card-source library. |
 | `tag_namespace` | `#AK_Step1_v12` | Step-deck tag root. Setup detects your actual version and writes it here. |
 | `backbone_resource` | `#B&B` | **Your primary study resource = the deck's backbone + naming lens.** Options that live under `tag_namespace`: `#B&B` (Boards & Beyond), `#Pathoma`, `#FirstAid`, `#Physeo`, `#Bootcamp`, `#SketchyMicro` / `#SketchyPharm` / `#SketchyPhysiology`, `#DirtyMedicine`, or `^Systems` (body-system tree). Map each lecture's objectives to leaves under THIS tree first; fall back to other trees only where your backbone has no clean leaf. Setup writes this from what it finds in your deck. |
+| `topic_root` | `#AK_Library` | **The AnKing topic layer — the skill's primary targeting index.** A **top-level** tag tree (it is *not* under `tag_namespace`), verified in a live collection 2026-12-06: **8,860 topic nodes**, `#AK_Library::<NN_Subject_or_System>::<Discipline>::<Topic>::<Concept>…` (usually 4–8 levels, down to single concepts such as `…::03_Splitting_of_S2::Fixed_Splitting`). The **second segment is the card's home system**: `01_Biochemistry`–`06_Public_Health` are general subjects (system-agnostic), `07_Cardiovascular`–`20_Surgery` are organ systems (block mapping: `data/tag-map.md` → *Block → topic system node*). The tree is shared by Step 1 and Step 2 notes, so add `-tag:#AK_Other::Only_Step_2` to keep Step-1 scope. Setup detects the root and writes it here; if AnKing renames it, change this one value. See *🏷️ The topic layer* below. |
+| `deck_mode` | `subdeck` | **How a lecture's cards are grouped.** `subdeck` *(default)* = **move** the lecture's unsuspended cards into a real subdeck `<subdeck_root>::<Class>::M<n>-W<nn> · <Block>::<Lecture> · <Topic>` (e.g. `AnKing Step Deck::FHDM::M1-W16 · Pulm::FHDM176-177 · Ventilation Mechanics & Control`) — a permanent home that survives Anki's "Empty", gets its own deck options (New/day), syncs to your phone as a normal deck, and shows up in the deck list as a clean course tree. `filtered` = the pre-2.3 behavior (filtered deck per lecture; cards stay in the parent deck). Exam-cram / weak-card / drill decks are **always filtered** — they're temporary by nature. See playbook → Stage 4 step 5. |
+| `subdeck_root` | `AnKing Step Deck` | Parent deck the lecture subdecks are created under. Default = `deck_name`, so moved cards stay inside the AnKing tree (AnkiHub keeps updating note content wherever the card lives; new AnKing notes still land in the parent). Set e.g. `Med School` if you'd rather keep your course tree separate. **Inside the AnKing deck, never switch off AnkiHub's own "subdecks" option**: that flattens every unprotected subdeck under the AnKing root back into the root. A separate top-level root is immune to that. New subdecks get the **Default** options preset, so assign the parent's preset to the course node once (Save to All Subdecks). |
+| `ankihub_log` | `~/Library/Application Support/AnkiHub/ankihub.log` | AnkiHub's sync log (macOS path; Windows is usually `%APPDATA%\AnkiHub\ankihub.log`). **Read-only.** The pre-flight **🛡️ Sched-tag protection check** reads it to confirm the AnKing deck syncs with `protected_tags=['Sched']` and to spot any `removed_tags={'Sched::…` event since the last run. Blank = no AnkiHub, skip the check. |
+| `last_seen_version` | `` | **What's-new marker — managed by the skill, don't edit.** The plugin version the user was last briefed on. Each run, if the plugin version is newer (or this is blank), the skill shows the matching section(s) of `WHATS_NEW.md` once, then writes the current version here. |
 | `yield_filter` | `1+2` | AnKing high-yield tiers to include: `1` = High-Yield only · `1+2` = + Relatively-High-Yield (recommended) · `1+2+3` = + High-Yield-temporary · `off` = all tiers. Foundational/intro/definitional lectures auto-include all tiers regardless. |
 | `new_per_day_cap` | `25` | Runaway ceiling for new cards/day. The MCP can't set New/day — set it in Anki ▸ deck ▸ Options ▸ New cards/day. |
 | `leaf_size_hint` | `60` | A tag subtree bigger than this (notes) is "too high" — descend to leaves. |
@@ -41,7 +46,8 @@ Meharry M1 preset; the rows marked **← SET THIS** are yours.
 (drugs · organisms · genes/proteins · diseases · stains/markers) + `named_rules` + slide-bold
 `high_yield` + **`system`** (defaults to `current_block`).
 
-**2 · WIDE NET** — the candidate universe: `(B&B/Bootcamp) + FirstAid` always, **+ Sketchy only for
+**2 · WIDE NET** — the candidate universe, **topic-first**: the matched **topic nodes** (`topic_root`)
+for every Scope-Spec concept, **+** `(B&B/Bootcamp) + FirstAid` always, **+ Sketchy only for
 pharm/micro**. `#AK_Step1_v12::` only. **Nothing here gets unsuspended.**
 
 **3 · INTERSECT (slides)** — keep a card only if its tag or content names a Scope-Spec entity
@@ -62,7 +68,45 @@ for slide-flagged-HY entities with no 1+2 card.
 | `#B&B` / `#Bootcamp` | every lecture (the backbone frame) | frames the lecture — **never sufficient alone** |
 | `#Sketchy*` | **only** `type` = `pharm` or `micro` (plus skin/MSK path) | ~0 unique value on concept lectures; pure noise cost there |
 | `#Pathoma` | path lectures | precise chapter leaves for general pathology |
-| `^Systems` | broad lectures + **the system gate** (step 4) | coarser than resource trees; its `::<System>::` node is what the gate reads |
+| **topic layer** (`topic_root` = `#AK_Library`) | **every lecture — first lens** | one concept-sized topic per card, resource-agnostic; its **second segment** (`07_Cardiovascular`, `01_Biochemistry`…) is what the gate reads. Descend to a resource leaf only when the lecture is narrower than the topic |
+
+---
+
+## 🏷️ The topic layer — *why topic tags are now the first lens*
+
+AnKing now tags **every card with a topic** under `#AK_Library::<NN_Subject_or_System>::<Discipline>::<Topic>::…`
+(`topic_root`; a top-level tree, shared by Step 1 and Step 2 notes). That one fact improves three of
+the five steps, so the skill leans on it first:
+
+| Step | Before (resource trees only) | With topic tags | What the student notices |
+|---|---|---|---|
+| **2 · Net** | cast whole resource chapters (429 cards for a 12-drug lecture), then intersect | resolve each slide concept to its **topic node(s)** → a net already shaped like the lecture; resource trees only fill gaps and split coarse topics | smaller proposals, fewer "wait, why is this here?" cards |
+| **3 · Intersect** | match entities against resource-tag names + card text | the **topic name is a second entity match** — a card whose topic is "Type IV hypersensitivity" is on-concept even if its text says "delayed-type" | fewer synonym misses → fewer phantom gaps and unneeded custom cards |
+| **4 · Gate** | home system from `^Systems` if present, else guess from resource chapter, else system-agnostic | home system read **directly** from the topic path — every card has one | the cross-system split is exact, not inferred; less bleed, less over-blocking |
+| **Audit / log** | coverage checked per concept against card text | coverage = **topics covered ÷ topics in the inventory**; deferred sets logged as topic tags | a coverage % you can trust, and deferred cards that come back *exactly* |
+
+**Rules for using it**
+
+1. **Topic before resource.** For each inventory concept: `data/tag-map.md` hit → **topic node** → resource leaf → keyword search. Record confirmed concept→topic pairs in `tag-map.md` (*Topic catalog*).
+2. **Altitude still applies.** A topic node bigger than `leaf_size_hint` is too coarse for one lecture — intersect it with the slide entities or drop to a resource leaf, exactly as before. Topic tags make the net *better shaped*, not license to unsuspend a whole topic.
+3. **A topic match is evidence, not a verdict.** Keyword ≠ subject still holds: sample 2–3 cards of each topic before committing it (the IM04 lesson).
+4. **The floor, the intersection and the gate are unchanged.** Topics change *how the skill finds and classifies cards*, never *what counts as in scope*.
+5. **Enumerate, don't sample.** Build the block's topic catalog with `tag_list` (it returns every tag in the collection — filter locally to the `#AK_Library::<NN_System>::` prefix) and cache it in `tag-map.md` with note counts. Never by sampling sequential note ids.
+6. **Anki's `tag:X` also matches X's children.** `tag:…::01_Auscultation_of_the_Heart` silently includes `::05_Heart_Sound_Maneuvers`. To leave a child out, name the wanted children explicitly or add `-tag:<child>`.
+7. **Slide-named diseases still need an entity sweep.** A topic node holds the concept, not every card that *uses* it: the ASD → "wide, fixed split S2" card lives under `04_Pathology::…Atrial_Septal_Defect`, not under heart sounds. For each disease/drug the slides name, search its own topic for cards that mention this lecture's concept — those are bridge (or core) cards.
+
+### Measured — FHDM75 Heart Sounds, old resource-tag build vs topic-first (live collection, 2026-12-06)
+
+```
+lecture: FHDM75 Heart Sounds (Cardio)   slides 18–30 → 12 concepts   yield_filter: none
+OLD  net: 5 resource leaves (FA 09/10/06, B&B Auscultation, ^Systems HeartSounds) .. 97 notes
+         → 29 off-lecture (≈19 maneuvers, ≈10 murmur/HOCM) cut by hand
+NEW  net: 5 topic nodes (S1/S2 genesis, audio, locations, S2 splitting ×4, S3/S4) ... 68 notes
+         murmurs (133) and maneuvers (19) are separate topic nodes → excluded by name
+     new ⊂ old: 0 notes lost · all 12 concepts covered · 64 of 68 already in the student's rotation
+     entity sweep (ASD, slide 23) → +1 bridge card: "ASD → wide, fixed split S2" — missed by the old build
+     thin: wide splitting has 1 card for 3 slide-taught causes → custom-card candidate
+```
 
 ---
 
@@ -77,8 +121,8 @@ cards. **Wrong block.** They're worth learning *when you reach Endo.*
 
 ### Step 1 — classify each surviving card by home system
 
-1. **`^Systems::<System>::…` tag** → that's its home system (a card may carry more than one).
-2. **No `^Systems` tag** → read the resource-tree chapter (`#FirstAid::09_Endocrine::…`,
+1. **Its topic tag's second segment** — `#AK_Library::07_Cardiovascular::…` → Cardio; `01_Biochemistry`…`06_Public_Health` → system-agnostic (block map in `data/tag-map.md`). A card may carry several topic tags; any match with the block makes it core. With the topic layer every AnKing card has one, so this is now the normal path, not a best case.
+2. **No `#AK_Library` tag** (custom cards, older/odd notes) → read the resource-tree chapter (`#FirstAid::09_Endocrine::…`,
    `#B&B::09_Endocrinology::…` → Endo).
 3. **Neither resolves to an organ system** — general chapters: biochem, molecular/cell bio, genetics
    principles, general pathology, general immunology, general pharm, general micro → the card is
@@ -215,7 +259,7 @@ Before the gate this lecture built **91 cards, half of them another block's dise
 2. **Supplement from other trees ONLY to fill specific coverage gaps** — pull the individual card that closes a gap, never a whole other chapter (that over-pulls). Author a custom card only for genuine framework gaps AnKing has no card for at any tag.
 3. **Tier = `yield_filter`** (default `1+2`); foundational/intro/definitional lectures go all-tier.
 4. **Verify every build with a coverage audit** — map the finished deck against the slides' concepts; confirm every concept has ≥1 card. Then a card-by-card keep-vs-cut pass against the slides to drop off-lecture ride-alongs.
-5. **One deck per lecture**, tagged `Sched::<Class>::M<n>-W<nn>::<System>::<lecture>`; merge only when two lectures map to one unsplittable leaf.
+5. **One subdeck per lecture** (`deck_mode: subdeck`), tagged `Sched::<Class>::M<n>-W<nn>::<System>::<lecture>`; merge only when two lectures map to one unsplittable leaf.
 
 ## Operating principles
 

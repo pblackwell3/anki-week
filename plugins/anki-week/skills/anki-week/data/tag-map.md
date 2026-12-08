@@ -16,7 +16,7 @@ drop to a **resource leaf** when a lecture is narrower than the Systems leaf.
 ## 🧭 Block → `^Systems` node  (the system-gate lookup)
 
 `config.md`'s `current_block` is a course-block name; the gate needs the **real `^Systems` child node**
-in this collection. Confirm each row the first time you build in that block — `get_tags` filtered by
+in this collection. Confirm each row the first time you build in that block — `tag_list` filtered by
 the `#AK_Step1_v12::^Systems::` prefix (or the Anki browser tag tree) — and correct anything that
 doesn't match. **Only `Cardio` is verified so far**; the rest are the expected names, unverified.
 
@@ -37,6 +37,59 @@ doesn't match. **Only `Cardio` is verified so far**; the rest are the expected n
 
 > A card carrying **several** `^Systems` nodes is core if **any** of them matches the block.
 > A card carrying **none** falls through to its resource chapter, then to system-agnostic.
+
+## 🏷️ Topic catalog  (the primary targeting index — `config.md` → `topic_root` = `#AK_Library`)
+
+Every AnKing card carries a topic tag `#AK_Library::<NN_Subject_or_System>::<Discipline>::<Topic>::…`
+— a **top-level** tree (not under `#AK_Step1_v12`), ~8,860 nodes, shared by Step 1 and Step 2 notes
+(add `-tag:#AK_Other::Only_Step_2` for Step-1 scope). Stage 0 enumerates a block's topics **once**
+(`tag_list`, filtered locally by prefix) and caches them here with note counts, so Stage 1 matches
+slide concepts against a known menu instead of searching blind.
+
+### Block → topic system node  (verified against a live collection 2026-12-06)
+
+The **second segment** is the card's home system — this is what the 🧭 gate reads.
+
+| `current_block` | `#AK_Library` node(s) | Topic nodes |
+|---|---|---|
+| **`General`** (system-agnostic) | `01_Biochemistry` · `02_Immunology` · `03_Microbiology` · `04_Pathology` · `05_Pharmacology` · `06_Public_Health` | 485 · 149 · 1,088 · 260 · 1,421 · 145 |
+| `Cardio` | `07_Cardiovascular` | 509 |
+| `GI` | `08_Gastrointestinal` | 658 |
+| `Pulm` | `09_Respiratory` | 434 |
+| `Renal` | `10_Genitourinary` | 455 |
+| `Heme_Onc` | `11_Hematology_and_Oncology` | 349 |
+| `MSK` | `12_Musculoskeletal` | 296 |
+| `Neuro` | `13_Neurology` (+ `14_Ophthalmology` if the block includes eye) | 827 (+126) |
+| `Psych` | `15_Psychiatry` | 346 |
+| `Endo` | `16_Endocrine` | 291 |
+| `Repro` | `17_Reproduction_and_Development` · `18_Obstetrics_and_Gynecology` | 124 · 662 |
+| `Derm` | `19_Dermatology` | 198 |
+| — | `20_Surgery` (36) · `21_Formulas` (1) | clinical / reference — treat as foreign-system unless the slides teach them |
+
+> The general-subject nodes (`01`–`06`) are **system-agnostic** = always core when the slides name the
+> concept. Organ-specific pharm/micro/path also appear *inside* each system node (e.g.
+> `07_Cardiovascular::05_Pharmacology`), which is what lets the gate tell "β-blocker mechanism"
+> (`05_Pharmacology`) from "β-blocker choice in heart failure" (`07_Cardiovascular`).
+
+### Topic rows
+
+**Format:** `block | topic node (omit `#AK_Library::`) | notes (Step 1) | concepts it has served`
+
+| Block | Topic node | Notes | Concepts served |
+|---|---|---|---|
+| Cardio | `07_Cardiovascular::03_Physiology::01_Cardiac_Physics::06_Pressure_Volume_Loops_and_Cardiac_Cycle::02_Heart_Sounds` | 17 | S1 = AV closure · S2 = semilunar closure (FHDM75) |
+| Cardio | `07_Cardiovascular::03_Physiology::02_Heart_Sounds::01_Auscultation_of_the_Heart::01_Audio_Recordings_of_Heart_Sounds` | 23 | audio recognition (Michigan library) (FHDM75) |
+| Cardio | `…::01_Auscultation_of_the_Heart::02_Locations_for_Auscultation` | 17 | auscultation sites (FHDM75) |
+| Cardio | `…::01_Auscultation_of_the_Heart::03_Splitting_of_S2` (+ `::Physiologic` 5 · `::Wide` 1 · `::Fixed` 3 · `::Paradoxical` 3) | 12 | S2 splitting ×4 (FHDM75). ⚠️ wide splitting is thin — 1 card for 3 causes |
+| Cardio | `…::01_Auscultation_of_the_Heart::04_Heart_Sounds_S3_and_S4` | 15 | S3 / S4 (FHDM75) |
+| Cardio | `…::01_Auscultation_of_the_Heart::05_Heart_Sound_Maneuvers` | 19 | **not FHDM75** — murmur maneuvers; exclude unless taught |
+| Cardio | `07_Cardiovascular::03_Physiology::02_Heart_Sounds::02_Heart_Murmurs` | 133 | **not FHDM75** — murmurs lecture |
+| Cardio | `07_Cardiovascular::04_Pathology::01_Cardiac_Pathologies::01_Congenital_Heart_Diseases::02_Left_Right_Shunt::02_Atrial_Septal_Defect` | — | bridge for FHDM75: "ASD → wide, fixed split S2" |
+
+> Enumerate on the first build in each block; refresh if AnKing restructures the tree (then update
+> `topic_root` in config). A topic over `leaf_size_hint` is a net, not a deck — intersect it.
+> `tag:X` matches X's children too, so a parent node (e.g. `01_Auscultation_of_the_Heart`) silently
+> includes `05_Heart_Sound_Maneuvers`: name the children you want.
 
 ## 🧲 Cross-system attractors  (gate these hard)
 
@@ -79,7 +132,7 @@ bleed comes from — the Stage-2b gate is **mandatory** on these, and Stage 3 mu
 
 > The full set of `^Systems::Cardio::*` child leaves (1,733 cards total) was NOT enumerated —
 > sequential note sampling clusters by topic and is biased. Enumerate properly at first real run
-> (Anki browser tag tree, or `get_tags` filtered by the `^Systems::Cardio::` prefix).
+> (Anki browser tag tree, or `tag_list` filtered by the `^Systems::Cardio::` prefix).
 
 ## How to grow this
 - At Stage 5, append every topic→leaf pair the user approved this week.
@@ -142,7 +195,7 @@ leading with it yields a near-empty build. Rung 0 for any micro concept:
 
 | Lens | Tag root | Status |
 |---|---|---|
-| **Primary** | `#SketchyMicro::…` | Root **verified**; child leaves **NOT yet enumerated** — do it on the first micro run (`get_tags` by prefix) and append the organism→leaf rows below. |
+| **Primary** | `#SketchyMicro::…` | Root **verified**; child leaves **NOT yet enumerated** — do it on the first micro run (`tag_list`, filtered by prefix) and append the organism→leaf rows below. |
 | **Co-lens** | `#FirstAid::03_Microbiology::…` | **Verified in use** — the whole IM17 build ran on it (see rows below). Pull alongside Sketchy, don't wait for the gap pass. |
 | Supplement only | `#B&B::…Infectious_Disease` | Demoted to rung 1–2 for micro lectures. |
 

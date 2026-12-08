@@ -2,12 +2,15 @@
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "phillo-study",
   "description": "Turn a med-school week's lectures into the right AnKing Step Deck cards and a paced study plan. Bring your own AnKing deck and study resource.",
-  "owner": { "name": "pblackwell3", "url": "https://github.com/pblackwell3" },
+  "owner": {
+    "name": "pblackwell3",
+    "url": "https://github.com/pblackwell3"
+  },
   "plugins": [
     {
       "name": "anki-week",
       "source": "./plugins/anki-week",
-      "description": "Build a week's AnKing Step Deck from your lecture materials — unsuspend + tag cards, one filtered deck per lecture, coverage audit. Also builds interactive, source-grounded NBME/USMLE-style practice exams from the same materials. Deck building requires Anki desktop + the Anki MCP Server add-on (124672614); the exam builder does not.",
+      "description": "Build a week's AnKing Step Deck from your lecture slides, matched by AnKing topic tags and scoped to your body-system block, with one subdeck per lecture and a coverage audit. Then add, trim, rebuild, drill or cram by topic. Also builds interactive, source-grounded NBME/USMLE-style practice exams. Deck work requires Anki desktop + the Anki MCP Server add-on (124672614); the exam builder does not.",
       "category": "productivity"
     },
     {
