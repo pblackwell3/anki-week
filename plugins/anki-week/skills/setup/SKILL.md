@@ -132,7 +132,7 @@ server. If they don't use AnkiHub, leave `ankihub_log` blank and skip this step.
 plugin's own `data/config.md`, which every plugin update replaces. If the file already exists, update it
 in place and keep everything else in it. Use a `| key | value |` table. Set, asking for each:
 `course_folder` (the folder holding their **slide files** — PPTX/PDF; confirm the path exists if you
-can, and make clear this is *not* an Anki deck: a deck named `Meharry Slides` is cards, not materials),
+can, and make clear this is *not* an Anki deck: a deck named `Lecture Slides` is cards, not materials),
 `syllabus` (path to their own
 syllabus `.docx`/`.pdf`), `current_week`, **`current_block`**, `class_calendar_id` (their class calendar, or blank
 to feed lectures manually), and **`blackboard_url`** — the page they land on when they log into their

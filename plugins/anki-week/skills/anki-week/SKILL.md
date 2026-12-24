@@ -59,7 +59,7 @@ posted slide files** — `.pptx` / `.ppt` / `.pdf` (and the occasional `.docx` h
 **Files on disk. Read with the `pptx` / `pdf` skills.**
 
 **An Anki deck is NEVER lecture materials — not even one named after the slides.** A deck or subdeck
-called **`Meharry Slides`** (or any similar "slides"-named deck in the collection) is *cards someone
+called **`Lecture Slides`** (or any similar "slides"-named deck in the collection) is *cards someone
 already made*. It is **not** the lecture, **not** a source of scope, and **not** a substitute for the
 PPTX. Do not read it to build a concept inventory, and do not treat its existence as "materials found."
 
@@ -68,7 +68,7 @@ PPTX. Do not read it to build a concept inventory, and do not treat its existenc
 
 **So the check is a FILE check.** "Does this lecture have materials?" = *is there a PPTX/PDF for it in
 its week folder?* If no → the lecture has **no materials** and you go to the fetch ladder
-(*Materials missing → FETCH*) → Blackboard. **A `Meharry Slides` deck sitting in Anki does not answer
+(*Materials missing → FETCH*) → Blackboard. **A `Lecture Slides` deck sitting in Anki does not answer
 that question and never closes the gap.**
 
 ## Prerequisites (check first, every run)
@@ -142,7 +142,7 @@ the old behavior; if the MCP has no move action, the run falls back to filtered 
 
 The calendar names the week's lectures. For **each** one, check
 `<course_folder>/<Course>/…/Week <n>/` for its materials — **a PPTX/PDF file on disk; an Anki deck named
-`Meharry Slides` is not a hit.** If a lecture has no slide file, do **not** proceed to
+`Lecture Slides` is not a hit.** If a lecture has no slide file, do **not** proceed to
 mapping — work this ladder in order and stop at the first rung that succeeds:
 
 1. **Browser available → fetch it.** Open `blackboard_url`, find that course's materials area, and
@@ -193,7 +193,7 @@ keep it to a single line anyway. Once per run, at the end — never mid-report.
 
 These first four are the failures that produced mis-scoped/incomplete Week-1 decks (slide-audited 2026-06-27) — they are the reason this skill is materials-driven now:
 
-- **Mistaking an Anki deck for the lecture materials.** A deck named **`Meharry Slides`** is pre-made cards, not the professor's slides. Reading it instead of the PPTX means your concept inventory is *someone else's card selection* — you inherit their omissions and never see the slides the exam is written from. **Materials = a file in the week folder.** No file → fetch from Blackboard; never let a slides-named deck mark the lecture as "materials found."
+- **Mistaking an Anki deck for the lecture materials.** A deck named **`Lecture Slides`** is pre-made cards, not the professor's slides. Reading it instead of the PPTX means your concept inventory is *someone else's card selection* — you inherit their omissions and never see the slides the exam is written from. **Materials = a file in the week folder.** No file → fetch from Blackboard; never let a slides-named deck mark the lecture as "materials found."
 - **Mapping before reading the materials → mis-scope.** The calendar title and the syllabus line are *pointers to* the lecture, not the lecture. **Go read the slides first**, then map. "Cell Membrane" (IM04) was mapped to `#Biochem::Cellular` (organelles/ER/Golgi/cytoskeleton) when the lecture is membrane-transport **physiology** (lipid bilayer, osmosis, Na⁺/K⁺-ATPase) in `#Physiology` — ~zero overlap with what was taught. Always **sample-check that a subtree's cards actually match the subject** before committing.
 - **Covering less than the materials.** The material concept inventory is a **floor**. A deck that omits something the professor taught is broken, no matter how clean its tags are.
 - **Unsuspending the wide net.** The net is a *candidate universe*; only entity-intersected survivors get unsuspended. Skipping the intersection is how 429 cards become a deck instead of 77.
