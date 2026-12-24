@@ -11,6 +11,13 @@ users (a migration, a setting), add it as an offer. Without a version bump the n
 
 ---
 
+## 2.4.0
+
+- **⚙️ Your settings now survive updates.** I read them from `anki-week-config.md` at the top of your lecture
+  folder, so an update can't blank them out. study-week uses the same file.
+- **📁 Moved your lecture folder? I'll keep up.** Connect it from its new place and I'll find your settings there.
+- **One-time offer:** if your settings are still inside the plugin, I can copy them into that file for you.
+
 ## 2.3.0
 
 - **🏷️ Sharper decks from AnKing's topic tags.** Every AnKing card now carries a topic (`#AK_Library`),

@@ -1,7 +1,30 @@
 # anki-week — Config
 
-Edit these to match **your** setup. The skill reads this at Stage 0. Most values are a shared
-Meharry M1 preset; the rows marked **← SET THIS** are yours.
+These are the **shared defaults** that ship with the plugin. The rows marked **← SET THIS** are yours,
+and they belong in your own settings file, not here.
+
+## Where your settings live
+
+**`anki-week-config.md`, at the top of your lecture folder.** Plugin updates replace this file, so
+anything typed here is lost on the next update. Your settings file is outside the plugin and is never touched.
+
+How the skills read it, every run:
+
+1. **Find it.** Check the top level of each connected folder, then its immediate subfolders. Use the first
+   match. If two different copies turn up, say so and ask which one is current.
+2. **Merge it.** A `| key | value |` row there beats the same key here. Keys it doesn't mention use the
+   defaults here. Standing rules written in it beat the skill's defaults.
+3. **`course_folder`** is the folder the file was found in, when the row is missing or its path isn't
+   reachable. Say so if the row looks out of date.
+4. **`## study-week` section:** `study-week` reads its own keys from that section, plus the shared
+   `course_folder`, `blackboard_url`, `class_calendar_id` and `backbone_resource` from the main table.
+   `current_week` means something different in each skill, so neither skill reads the other's.
+5. **Write there, not here.** When a skill updates a setting (`last_seen_version`, `current_block`), it
+   writes to the settings file if there is one.
+
+If a run can't see the file, name the settings that are blank. Never carry on with defaults silently.
+
+## Default values
 
 | Key | Value | Notes |
 |---|---|---|
@@ -19,7 +42,7 @@ Meharry M1 preset; the rows marked **← SET THIS** are yours.
 | `deck_mode` | `subdeck` | **How a lecture's cards are grouped.** `subdeck` *(default)* = **move** the lecture's unsuspended cards into a real subdeck `<subdeck_root>::<Class>::M<n>-W<nn> · <Block>::<Lecture> · <Topic>` (e.g. `AnKing Step Deck::FHDM::M1-W16 · Pulm::FHDM176-177 · Ventilation Mechanics & Control`) — a permanent home that survives Anki's "Empty", gets its own deck options (New/day), syncs to your phone as a normal deck, and shows up in the deck list as a clean course tree. `filtered` = the pre-2.3 behavior (filtered deck per lecture; cards stay in the parent deck). Exam-cram / weak-card / drill decks are **always filtered** — they're temporary by nature. See playbook → Stage 4 step 5. |
 | `subdeck_root` | `AnKing Step Deck` | Parent deck the lecture subdecks are created under. Default = `deck_name`, so moved cards stay inside the AnKing tree (AnkiHub keeps updating note content wherever the card lives; new AnKing notes still land in the parent). Set e.g. `Med School` if you'd rather keep your course tree separate. **Inside the AnKing deck, never switch off AnkiHub's own "subdecks" option**: that flattens every unprotected subdeck under the AnKing root back into the root. A separate top-level root is immune to that. New subdecks get the **Default** options preset, so assign the parent's preset to the course node once (Save to All Subdecks). |
 | `ankihub_log` | `~/Library/Application Support/AnkiHub/ankihub.log` | AnkiHub's sync log (macOS path; Windows is usually `%APPDATA%\AnkiHub\ankihub.log`). **Read-only.** The pre-flight **🛡️ Sched-tag protection check** reads it to confirm the AnKing deck syncs with `protected_tags=['Sched']` and to spot any `removed_tags={'Sched::…` event since the last run. Blank = no AnkiHub, skip the check. |
-| `last_seen_version` | `` | **What's-new marker — managed by the skill, don't edit.** The plugin version the user was last briefed on. Each run, if the plugin version is newer (or this is blank), the skill shows the matching section(s) of `WHATS_NEW.md` once, then writes the current version here. |
+| `last_seen_version` | `` | **What's-new marker, managed by the skill, don't edit.** Kept in `anki-week-config.md` when there is one. The plugin version the user was last briefed on. Each run, if the plugin version is newer (or this is blank), the skill shows the matching section(s) of `WHATS_NEW.md` once, then writes the current version here. |
 | `yield_filter` | `1+2` | AnKing high-yield tiers to include: `1` = High-Yield only · `1+2` = + Relatively-High-Yield (recommended) · `1+2+3` = + High-Yield-temporary · `off` = all tiers. Foundational/intro/definitional lectures auto-include all tiers regardless. |
 | `new_per_day_cap` | `25` | Runaway ceiling for new cards/day. The MCP can't set New/day — set it in Anki ▸ deck ▸ Options ▸ New cards/day. |
 | `leaf_size_hint` | `60` | A tag subtree bigger than this (notes) is "too high" — descend to leaves. |

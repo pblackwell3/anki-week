@@ -128,7 +128,9 @@ contain `protected_tags=['Sched']`. Other AnkiHub decks may show `protected_tags
 if they hold no `Sched` cards. You can't change this setting for them; no tool reaches AnkiHub's
 server. If they don't use AnkiHub, leave `ankihub_log` blank and skip this step.
 
-**Step 5 — Fill config.** Open the anki-week `data/config.md` and set, asking for each:
+**Step 5 — Fill config.** Write these to **`anki-week-config.md` at the top of their lecture folder**, not to the
+plugin's own `data/config.md`, which every plugin update replaces. If the file already exists, update it
+in place and keep everything else in it. Use a `| key | value |` table. Set, asking for each:
 `course_folder` (the folder holding their **slide files** — PPTX/PDF; confirm the path exists if you
 can, and make clear this is *not* an Anki deck: a deck named `Meharry Slides` is cards, not materials),
 `syllabus` (path to their own
@@ -137,10 +139,10 @@ to feed lectures manually), and **`blackboard_url`** — the page they land on w
 school's LMS. Ask them to open Blackboard and paste the URL from the address bar; that's all it is.
 Explain what it buys them: when a lecture's slides aren't in `course_folder` yet, the skill downloads
 them instead of building a deck off the lecture title. **Never ask for their LMS password** — the skill
-reuses whatever browser session they're already logged into. Set the same `blackboard_url` and
-`course_folder` in study-week's `data/config.md`. **Also set `last_seen_version` to this plugin's
+reuses whatever browser session they're already logged into. study-week reads the same
+file. Put its own keys (`personal_calendar_id`, and any study window changes) under a `## study-week` heading. **Also set `last_seen_version` to this plugin's
 current version** (from `.claude-plugin/plugin.json`). A new user shouldn't see a "what's new" notice
-for features they never went without. Write both files and read them back.
+for features they never went without. Read the file back when done.
 
 For **`current_block`**, ask plainly: *"which body system or block are you in right now?"* — MSK,
 Cardio, Renal, Endo, Neuro, GI, Pulm, Repro, Heme/Onc, Derm, Psych. If they're in a foundations /

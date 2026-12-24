@@ -1,7 +1,18 @@
-# study-week — Config  (EDIT THIS FIRST)
+# study-week — Config
 
-Single source of truth for the `study-week` skill. The skill reads this at the start of every run.
-Rows marked **← SET THIS** are yours.
+The **shared defaults** for the `study-week` skill. Rows marked **← SET THIS** are yours, and they belong in
+**`anki-week-config.md`** at the top of your lecture folder, because plugin updates replace this file.
+
+At the start of every run, find that file (top level of each connected folder, then its immediate subfolders) and
+merge it over the values below:
+
+- Keys under its **`## study-week`** heading override the same keys here.
+- `course_folder`, `blackboard_url`, `class_calendar_id` and `backbone_resource` come from its main table.
+- **Ignore `current_week` in the main table.** There it is anki-week's curriculum week number. Only a
+  `current_week` under `## study-week` counts here.
+- If `course_folder` is missing or unreachable, use the folder the file was found in.
+
+If the file can't be found, name the settings that are blank. Never guess a calendar.
 
 ## Calendars
 

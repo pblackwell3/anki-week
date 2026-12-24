@@ -1,7 +1,8 @@
 # study-week — Playbook
 
 The full procedure. SKILL.md is the summary; this is what to actually do each run. All times
-**America/Chicago**. Read `data/config.md` first — every knob below comes from it.
+**America/Chicago**. Load settings first: `anki-week-config.md` from the lecture folder, then
+`data/config.md` for anything it doesn't set. Every knob below comes from that merged result.
 
 ## Prerequisites (check first)
 
@@ -11,7 +12,7 @@ The full procedure. SKILL.md is the summary; this is what to actually do each ru
 - **Anki MCP** reachable **only if** `anki_reserve_mode = rolling-avg` — Anki desktop open with the
   add-on. If it's not reachable, don't fail: use `anki_reserve_fallback_min` and flag it in the doc.
 - **The video library for this run is resolved first** — `video_library` in `config.md`. On `auto`,
-  read anki-week's `data/config.md` and follow its `backbone_resource`: `#Bootcamp` → `bootcamp`,
+  read `backbone_resource` from `anki-week-config.md` (else anki-week's `data/config.md`) and follow it: `#Bootcamp` → `bootcamp`,
   anything else → `bb`. **If anki-week isn't installed or its config can't be read, default to `bb`**
   — don't fail, and don't guess from the lecture titles. Everything below that says "the library"
   means the resolved file(s). **Say which library you used, and how it was resolved, at the top of the
