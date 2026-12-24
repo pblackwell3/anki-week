@@ -65,6 +65,10 @@ coverage to make the calendar look tidy.
 
 ## Prerequisites
 
+- **⚙️ Load the student's own settings FIRST.** Look for **`anki-week-config.md`** at the top level of each connected
+  folder and its immediate subfolders. Its `## study-week` section overrides `data/config.md`, and
+  `course_folder`, `blackboard_url`, `class_calendar_id` and `backbone_resource` come from its main table.
+  Ignore the main table's `current_week`, which is anki-week's. Details: `data/config.md`.
 - **Google Calendar MCP** connected: reads your class calendar (config `class_calendar_id`) for lectures
   + Personal (busy time), writes Personal (committed study blocks). IDs in `data/config.md`.
 - **Read access to the course-materials folder** (`course_folder` in `data/config.md`) — Stage 1.5 reads
@@ -188,7 +192,7 @@ lecture is called, the materials say what it teaches, and only the second one pi
 
 ## Artifacts
 
-- `data/config.md` — calendars, window, caps, Anki knobs. **Edit first.**
+- `data/config.md` — calendars, window, caps, Anki knobs. Shared defaults; your own values go in `anki-week-config.md`.
 - `data/bb-videos.json` — **Boards & Beyond** library, schema v2 (subject → sections → videos, each with `video_index`, `description`, First Aid page refs) + `title_aliases`. Web-app extraction; `build-bb-videos.py` is the legacy v1 PDF builder.
 - `data/bootcamp-videos.json` — **Med School Bootcamp** library, same schema v2 shape (each video with `video_index`, `source_keywords`, `concept_tags`, exact `duration`, `route`) + `title_aliases`. Covers Step 1, Step 2 (Preview), and Anatomy Bootcamp. Selected via `video_library`.
 - `data/lecture-map.md` — confirmed lecture→video mappings (with the library each came from); grows each run.

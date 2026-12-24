@@ -21,7 +21,7 @@ Build an exam-specific interactive app from the user's current materials. Keep e
 Third skill in the same weekly loop: **`anki-week`** builds the cards, **`study-week`** schedules the
 time around them, **this skill tests what stuck** and routes what didn't back into the other two.
 
-It **reads** `anki-week`'s config at `../anki-week/data/config.md` when present — `course_folder`
+It **reads** `anki-week`'s config (the student's `anki-week-config.md` in the lecture folder first, then `../anki-week/data/config.md`) when present — `course_folder`
 (where the slides live and where exams get written), `deck_name` / `tag_namespace` /
 `backbone_resource` (how to name an Anki match), `current_block` (which system this exam belongs to).
 Nothing here writes to that config, and **nothing here modifies Anki** — see step 8.

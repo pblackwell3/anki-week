@@ -46,7 +46,7 @@ Be warm, plain-spoken, and **patient**. Assume zero technical background. Drive 
    and its **backbone resource** (e.g. `#B&B`).
 5. Both skills — **anki-week** and **study-week** — installed via `/plugin install` and Claude
    restarted.
-6. The user's **`config.md` filled in** (slides folder, syllabus, current week, current block, tag version,
+6. The user's **`anki-week-config.md` filled in** (slides folder, syllabus, current week, current block, tag version,
    backbone resource, cap).
 7. A **dry first run** completed up to the preview/approval step (no changes committed).
 
@@ -169,8 +169,10 @@ show up in Claude Chat and Claude Cowork** — which is where they'll actually d
   Restart Claude if prompted, then confirm both skills registered.
   (To update later: `/plugin marketplace update phillo-study`.)
 
-**Step 5 — Fill in their config.** Open the **anki-week** skill's `config.md` (in the installed
-plugin's `skills/anki-week/data/` folder) and set, by asking the user for each:
+**Step 5 — Fill in their config.** Write their settings to **`anki-week-config.md` at the top of their lecture
+folder**, as a `| key | value |` table. Don't put them in the installed plugin's `config.md`, because every update
+replaces that file. Both skills read this file first and use the plugin's `config.md` only for what it leaves out.
+study-week's own keys (`personal_calendar_id`, study window changes) go under a `## study-week` heading. Set:
 - `course_folder` — where they keep slides (confirm the path exists if you can).
 - `current_week` — the week to build.
 - `current_block` — **the body system / course block they're in right now** (`MSK`, `Cardio`, `Renal`,
